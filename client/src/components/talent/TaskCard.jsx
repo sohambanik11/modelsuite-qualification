@@ -8,8 +8,21 @@ const STATUS_CLASS = {
   Rejected:  'status-badge-Rejected',
 };
 
-const TaskCard = ({ task, showClaimButton = false, onClaimed }) => {
+// Returns a { label, className } badge for tasks due within 24h or already overdue
+const getDueBadge = (dueDate) => {
+  if (!dueDate) return null;
+  const due = new Date(dueDate);
+  if (isNaN(due)) return null;
 
+  const diffHours = (due - new Date()) / (1000 * 60 * 60);
+
+  if (diffHours < 0) return { label: 'Overdue', className: 'badge-overdue' };
+  if (diffHours <= 24) return { label: 'Due Soon', className: 'badge-due-soon' };
+  return null;
+};
+
+const TaskCard = ({ task, showClaimButton = false, onClaimed }) => {
+ const dueBadge = getDueBadge(task.dueDate);
   const handleClaim = async () => {
     try {
       await claimTask(task._id);
@@ -40,8 +53,13 @@ const TaskCard = ({ task, showClaimButton = false, onClaimed }) => {
       {/* Meta row */}
       <div className="flex items-center justify-between flex-wrap gap-2 mt-auto">
         
-        <span className="text-[12px] text-text-faint">
+        <span className="text-[12px] text-text-faint flex items-center gap-1.5">
           {task.dueDate ? `Due: ${task.dueDate}` : 'No due date'}
+          {dueBadge && (
+            <span className={`inline-block px-2 py-[2px] rounded-full text-[10px] font-semibold tracking-[0.3px] ${dueBadge.className}`}>
+              {dueBadge.label}
+            </span>
+          )}
         </span>
         {task.createdBy?.name && (
           <span className="text-[12px] text-text-faint">By {task.createdBy.name}</span>
