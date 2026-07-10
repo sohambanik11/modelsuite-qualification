@@ -1,4 +1,5 @@
 ﻿import { createContext, useContext, useState } from 'react';
+import { logoutUser } from '../api/auth';
 
 const AuthContext = createContext(null);
 
@@ -14,9 +15,18 @@ export const AuthProvider = ({ children }) => {
     setUser(userData);
   };
 
-  const logout = () => {
-    localStorage.removeItem('user');
-    setUser(null);
+ const logout = async () => {
+    try {
+      // Invalidate the session server-side so the token can't be reused
+      await logoutUser();
+    } catch (error) {
+      // Even if the request fails (e.g. token already expired/offline),
+      // still clear local state so the user is logged out on this device.
+      console.error('Server-side logout failed:', error);
+    } finally {
+      localStorage.removeItem('user');
+      setUser(null);
+    }
   };
 
   return (
