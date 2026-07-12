@@ -1,10 +1,8 @@
-﻿import { createContext, useContext, useState } from 'react';
+﻿import { useState } from 'react';
 import { logoutUser } from '../api/auth';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './authContextObject';
 
 export const AuthProvider = ({ children }) => {
-  // — if token is expired, user stays "logged in" until a request fails
   const [user, setUser] = useState(() => {
     const stored = localStorage.getItem('user');
     return stored ? JSON.parse(stored) : null;
@@ -15,7 +13,7 @@ export const AuthProvider = ({ children }) => {
     setUser(userData);
   };
 
- const logout = async () => {
+  const logout = async () => {
     try {
       // Invalidate the session server-side so the token can't be reused
       await logoutUser();
@@ -35,5 +33,3 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-
-export const useAuth = () => useContext(AuthContext);
